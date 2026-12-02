@@ -477,7 +477,7 @@
         <option value="mercedes">mercedes</option>
       </select>
       <label for="vehicle-price">価格（任意）</label>
-      <input type="number" id="vehicle-price" min="0" step="1" placeholder="例：1000000">
+      <input type="text" id="vehicle-price" inputmode="numeric" autocomplete="off" placeholder="例：1000000">
       <label for="vehicle-image">画像（任意）</label>
       <input type="file" id="vehicle-image" accept="image/*">
       <img id="image-preview" class="preview" alt="画像プレビュー">
@@ -859,7 +859,7 @@
     if (GENRES.indexOf(genre) === -1) genre = "";
     var maker = document.getElementById("vehicle-maker").value;
     if (MAKERS.indexOf(maker) === -1) maker = "";
-    var priceRaw = document.getElementById("vehicle-price").value;
+    var priceRaw = document.getElementById("vehicle-price").value.replace(/[０-９]/g, function (s) { return String.fromCharCode(s.charCodeAt(0) - 0xFEE0); }).replace(/[^0-9]/g, "");
     var file = document.getElementById("vehicle-image").files[0];
     var file2 = document.getElementById("vehicle-image2").files[0];
     if (!name) {
@@ -1146,6 +1146,11 @@
   });
   searchEl.addEventListener("input", function () { searchQuery = searchEl.value; renderVehicles(); });
   sortEl.addEventListener("change", function () { sortOrder = sortEl.value; renderVehicles(); });
+  // 金額欄：全角数字で打っても半角に直して受け付ける（数字専用欄だと全角が打てなかったため）
+  document.getElementById("vehicle-price").addEventListener("input", function (e) {
+    var v = e.target.value.replace(/[０-９]/g, function (s) { return String.fromCharCode(s.charCodeAt(0) - 0xFEE0); });
+    if (v !== e.target.value) e.target.value = v;
+  });
   document.getElementById("vehicle-image2").addEventListener("change", async function (e) {
     var file = e.target.files[0];
     var preview = document.getElementById("image2-preview");
